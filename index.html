@@ -43,7 +43,19 @@ card.className="card";
 card.innerHTML=`<h3>${n.toLocaleString("ru-RU")} ⭐ Stars</h3>
 <p class="price">${price} ₽</p>
 <button>КУПИТЬ</button>`;
-card.querySelector("button").onclick=()=>{
+card.querySelector("button").onclick=()card.querySelector("button").addEventListener("click", function() {
+  selected = n;
+
+  document.getElementById("chosen").textContent =
+    n + " Stars — " + price + " ₽";
+
+  document.getElementById("form").style.display = "block";
+
+  document.getElementById("form").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+});
 selected=n;
 document.getElementById("chosen").textContent=
 n+" Stars — "+price+" ₽";
