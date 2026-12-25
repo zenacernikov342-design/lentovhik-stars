@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lentovhik STARS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0913;color:white;font-family:Arial,sans-serif;padding:24px}
+header{text-align:center;padding:25px 0}
+.logo{font-size:35px;font-weight:bold;color:#d9b4ff}
+h1{font-size:27px}
+p{color:#aaa}
+.card{background:#191426;border:1px solid #392950;border-radius:18px;padding:20px;margin:15px 0}
+.price{font-size:24px;color:#e0b7ff;font-weight:bold}
+button{background:#a45cff;border:0;border-radius:12px;padding:14px;color:white;font-weight:bold;width:100%;font-size:16px}
+small{color:#888}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⭐ LENTOVHIK</div>
+<h1>Магазин Telegram Stars</h1>
+<p>Звёзды для твоего Telegram</p>
+</header><div id="products"></div><div class="card">
+<h2>👤 Мой профиль</h2>
+<p id="user">Гость Telegram</p>
+</div><script>
+const products=[
+{stars:50,price:99},
+{stars:100,price:189},
+{stars:250,price:449},
+{stars:500,price:879},
+{stars:1000,price:1699}
+];
+
+document.getElementById('products').innerHTML=
+products.map(p=>`
+<div class="card">
+<h2>⭐ ${p.stars} Stars</h2>
+<div class="price">${p.price} ₽</div>
+<br>
+<button onclick="alert('Демонстрационный магазин. Покупки пока отключены.')">Купить</button>
+</div>`).join('');
+
+const tg=window.Telegram?.WebApp;
+if(tg){
+tg.ready();
+tg.expand();
+if(tg.initDataUnsafe?.user){
+document.getElementById('user').textContent=
+tg.initDataUnsafe.user.first_name;
+}
+}
+</script><script src="https://telegram.org/js/telegram-web-app.js"></script></body>
+</html>
