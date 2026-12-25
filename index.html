@@ -1,55 +1,163 @@
-<!DOCTYPE html><html lang="ru">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lentovhik STARS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lentovhik Stars</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b0913;color:white;font-family:Arial,sans-serif;padding:24px}
-header{text-align:center;padding:25px 0}
-.logo{font-size:35px;font-weight:bold;color:#d9b4ff}
-h1{font-size:27px}
-p{color:#aaa}
-.card{background:#191426;border:1px solid #392950;border-radius:18px;padding:20px;margin:15px 0}
-.price{font-size:24px;color:#e0b7ff;font-weight:bold}
-button{background:#a45cff;border:0;border-radius:12px;padding:14px;color:white;font-weight:bold;width:100%;font-size:16px}
-small{color:#888}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #10121c;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 28px 15px;
+  background: #191d2d;
+}
+
+h1 { color: #ffd45c; }
+
+main {
+  max-width: 430px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.card {
+  background: #1c2235;
+  border-radius: 18px;
+  padding: 24px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 9px;
+  background: #303950;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffd45c;
+  color: #171717;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+button:disabled { opacity: .6; }
+
+#result {
+  margin-top: 18px;
+  line-height: 1.5;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">⭐ LENTOVHIK</div>
-<h1>Магазин Telegram Stars</h1>
-<p>Звёзды для твоего Telegram</p>
-</header><div id="products"></div><div class="card">
-<h2>👤 Мой профиль</h2>
-<p id="user">Гость Telegram</p>
-</div><script>
-const products=[
-{stars:50,price:99},
-{stars:100,price:189},
-{stars:250,price:449},
-{stars:500,price:879},
-{stars:1000,price:1699}
-];
+  <h1>⭐ LENTOVHIK STARS</h1>
+  <p>Магазин Telegram Stars</p>
+</header>
 
-document.getElementById('products').innerHTML=
-products.map(p=>`
-<div class="card">
-<h2>⭐ ${p.stars} Stars</h2>
-<div class="price">${p.price} ₽</div>
-<br>
-<button onclick="alert('Демонстрационный магазин. Покупки пока отключены.')">Купить</button>
-</div>`).join('');
+<main>
+  <div class="card">
+    <h2>🛒 Оформить заказ</h2>
 
-const tg=window.Telegram?.WebApp;
-if(tg){
-tg.ready();
-tg.expand();
-if(tg.initDataUnsafe?.user){
-document.getElementById('user').textContent=
-tg.initDataUnsafe.user.first_name;
-}
-}
-</script><script src="https://telegram.org/js/telegram-web-app.js"></script></body>
+    <form id="orderForm">
+
+      <input
+        name="product"
+        placeholder="Какой товар хотите?"
+        required
+      >
+
+      <input
+        name="amount"
+        placeholder="Количество"
+        required
+      >
+
+      <input
+        name="username"
+        placeholder="Ваш Telegram @username"
+        required
+      >
+
+      <input
+        name="contact"
+        placeholder="Контакт для связи"
+        required
+      >
+
+      <button id="buyButton" type="submit">
+        КУПИТЬ
+      </button>
+
+    </form>
+
+    <div id="result"></div>
+  </div>
+</main>
+
+<script>
+const form = document.getElementById("orderForm");
+const result = document.getElementById("result");
+const button = document.getElementById("buyButton");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Отправляем...";
+
+  const data = Object.fromEntries(
+    new FormData(form).entries()
+  );
+
+  try {
+    const response = await fetch("/api/order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const answer = await response.json();
+
+    if (!response.ok) {
+      throw new Error(answer.error);
+    }
+
+    result.textContent =
+      "✅ Заказ отправлен! Скоро с вами свяжутся.";
+
+    form.reset();
+
+  } catch (error) {
+    result.textContent =
+      "❌ " + error.message;
+  }
+
+  button.disabled = false;
+  button.textContent = "КУПИТЬ";
+});
+</script>
+
+</body>
 </html>
