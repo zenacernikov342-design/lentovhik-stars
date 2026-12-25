@@ -1,79 +1,64 @@
-import express from "express";
-
+const express = require("express");
 const app = express();
 
 app.use(express.json());
-
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const OWNER_CHAT_ID = process.env.OWNER_CHAT_ID;
-
-const products = {
-  "50": { name: "50 Stars", price: 99 },
-  "100": { name: "100 Stars", price: 189 },
-  "250": { name: "250 Stars", price: 449 },
-  "500": { name: "500 Stars", price: 879 },
-  "1000": { name: "1000 Stars", price: 1699 }
-};
+app.use(express.static("."));
 
 app.post("/api/order", async (req, res) => {
   try {
-    if (!BOT_TOKEN || !OWNER_CHAT_ID) {
-      return res.status(500).json({
-        error: "Server is not configured"
+    const { product, amount, username, contact } = req.body;
+
+    if (!product || !username || !contact) {
+      return res.status(400).json({
+        error: "Заполни все поля"
       });
     }
 
-    const { productId, username } = req.body;
-    const product = products[String(productId)];
+    const token = process.env.BOT_TOKEN;
+    const chatId = process.env.CHAT_ID;
 
-    if (!product) {
-      return res.status(400).json({
-        error: "Unknown product"
+    if (!token || !chatId) {
+      return res.status(500).json({
+        error: "Магазин ещё не настроен"
       });
     }
 
     const message =
-      `⭐ Новый заказ Lentovhik STARS\n\n` +
-      `Товар: ${product.name}\n` +
-      `Цена: ${product.price} ₽\n` +
-      `Покупатель: ${String(username || "Не указан").slice(0, 50)}\n\n` +
-      `Статус: ожидает проверки`;
+      "🛒 НОВЫЙ ЗАКАЗ\n\n" +
+      "Товар: " + product + "\n" +
+      "Количество: " + (amount || "Не указано") + "\n" +
+      "Telegram: " + username + "\n" +
+      "Контакт: " + contact;
 
     const response = await fetch(
-      `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
+      `https://api.telegram.org/bot${token}/sendMessage`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          chat_id: OWNER_CHAT_ID,
+          chat_id: chatId,
           text: message
         })
       }
     );
 
-    const result = await response.json();
-
-    if (!result.ok) {
-      throw new Error("Telegram notification failed");
+    if (!response.ok) {
+      throw new Error("Telegram error");
     }
 
     res.json({ success: true });
+
   } catch (error) {
-    console.error(error);
     res.status(500).json({
-      error: "Could not create order"
+      error: "Не удалось отправить заказ"
     });
   }
-});
-
-app.get("/", (req, res) => {
-  res.send("Lentovhik STARS server is running!");
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`Server started on port ${PORT}`);
+  console.log("Lentovhik Stars started");
 });
