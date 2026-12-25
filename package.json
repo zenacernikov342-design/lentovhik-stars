@@ -1,12 +1,12 @@
 {
   "name": "lentovhik-stars",
   "version": "1.0.0",
-  "type": "module",
+  "description": "Lentovhik Stars shop",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "node-telegram-bot-api": "^0.66.0"
+    "express": "^4.21.2"
   }
 }
