@@ -3,7 +3,9 @@ const app = express();
 
 app.use(express.json());
 app.use(express.static("."));
-
+app.get("/test", (req, res) => {
+  res.send("LENTOVHIK SERVER WORKS!");
+});
 app.post("/api/order", async (req, res) => {
   try {
     const { product, amount, username, contact } = req.body;
