@@ -1,163 +1,80 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lentovhik Stars</title>
-
 <style>
-* { box-sizing: border-box; }
-\u003Chtml lang=\"ru\">
-body {
-  margin: 0;
-  background: #10121c;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-header {
-  padding: 28px 15px;
-  background: #191d2d;
-}
-
-h1 { color: #ffd45c; }
-
-main {
-  max-width: 430px;
-  margin: 35px auto;
-  padding: 20px;
-}
-
-.card {
-  background: #1c2235;
-  border-radius: 18px;
-  padding: 24px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: 0;
-  border-radius: 9px;
-  background: #303950;
-  color: white;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border: 0;
-  border-radius: 10px;
-  background: #ffd45c;
-  color: #171717;
-  font-size: 17px;
-  font-weight: bold;
-}
-
-button:disabled { opacity: .6; }
-
-#result {
-  margin-top: 18px;
-  line-height: 1.5;
-}
+body{margin:0;background:#10121c;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#191d2d}
+h1{color:#ffd45c}
+main{max-width:430px;margin:25px auto;padding:15px}
+.card{background:#1c2235;padding:18px;margin:12px 0;border-radius:15px}
+.price{color:#ffd45c;font-size:21px;font-weight:bold}
+button{background:#ffd45c;border:0;padding:13px 25px;border-radius:9px;font-weight:bold}
+input{width:90%;padding:13px;margin:10px 0;border:0;border-radius:8px}
+#form{display:none}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>⭐ LENTOVHIK STARS</h1>
-  <p>Магазин Telegram Stars</p>
+<h1>⭐ LENTOVHIK STARS</h1>
+<p>1 ⭐ = 1,55 ₽</p>
 </header>
-
 <main>
-  <div class="card">
-    <h2>🛒 Оформить заказ</h2>
-
-    <form id="orderForm">
-
-      <input
-        name="product"
-        placeholder="Какой товар хотите?"
-        required
-      >
-
-      <input
-        name="amount"
-        placeholder="Количество"
-        required
-      >
-
-      <input
-        name="username"
-        placeholder="Ваш Telegram @username"
-        required
-      >
-
-      <input
-        name="contact"
-        placeholder="Контакт для связи"
-        required
-      >
-
-      <button id="buyButton" type="submit">
-        КУПИТЬ
-      </button>
-
-    </form>
-
-    <div id="result"></div>
-  </div>
+<h2>Выбери количество Stars</h2>
+<div id="catalog"></div>
+<div class="card" id="form">
+<h2 id="chosen"></h2>
+<input id="username" placeholder="Telegram @username">
+<button onclick="buy()">ОФОРМИТЬ ЗАКАЗ</button>
+<p id="result"></p>
+</div>
 </main>
-
 <script>
-const form = document.getElementById("orderForm");
-const result = document.getElementById("result");
-const button = document.getElementById("buyButton");
+const products=[50,100,250,500,1000,2500,5000,10000];
+let selected=0;
+const catalog=document.getElementById("catalog");
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  button.disabled = true;
-  button.textContent = "Отправляем...";
-
-  const data = Object.fromEntries(
-    new FormData(form).entries()
-  );
-
-  try {
-    const response = await fetch("/api/order", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(data)
-    });
-
-    const answer = await response.json();
-
-    if (!response.ok) {
-      throw new Error(answer.error);
-    }
-
-    result.textContent =
-      "✅ Заказ отправлен! Скоро с вами свяжутся.";
-
-    form.reset();
-
-  } catch (error) {
-    result.textContent =
-      "❌ " + error.message;
-  }
-
-  button.disabled = false;
-  button.textContent = "КУПИТЬ";
+products.forEach(n=>{
+let price=(n*1.55).toFixed(2);
+let card=document.createElement("div");
+card.className="card";
+card.innerHTML=`<h3>${n.toLocaleString("ru-RU")} ⭐ Stars</h3>
+<p class="price">${price} ₽</p>
+<button>КУПИТЬ</button>`;
+card.querySelector("button").onclick=()=>{
+selected=n;
+document.getElementById("chosen").textContent=
+n+" Stars — "+price+" ₽";
+document.getElementById("form").style.display="block";
+document.getElementById("result").textContent="";
+};
+catalog.appendChild(card);
 });
-</script>
 
+async function buy(){
+let username=document.getElementById("username").value.trim();
+let result=document.getElementById("result");
+if(!username){result.textContent="Введи Telegram Username";return;}
+if(!selected)return;
+result.textContent="Отправляем заказ...";
+try{
+let r=await fetch("/api/order",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+product:selected+" Telegram Stars",
+amount:selected,
+username:username,
+contact:username
+})
+});
+let data=await r.json();
+if(!r.ok)throw new Error(data.error);
+result.textContent="✅ Заказ отправлен!";
+}catch(e){result.textContent="❌ "+e.message;}
+}
+</script>
 </body>
 </html>
