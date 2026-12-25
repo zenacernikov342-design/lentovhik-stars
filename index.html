@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lentovhik Stars</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#10121c;color:white;font-family:Arial;text-align:center}
 header{padding:25px;background:#191d2d}
 h1{color:#ffd45c}
@@ -24,6 +25,7 @@ input{width:90%;padding:13px;margin:10px 0;border:0;border-radius:8px}
 <main>
 <h2>Выбери количество Stars</h2>
 <div id="catalog"></div>
+
 <div class="card" id="form">
 <h2 id="chosen"></h2>
 <input id="username" placeholder="Telegram @username">
@@ -31,61 +33,64 @@ input{width:90%;padding:13px;margin:10px 0;border:0;border-radius:8px}
 <p id="result"></p>
 </div>
 </main>
+
 <script>
 const products=[50,100,250,500,1000,2500,5000,10000];
 let selected=0;
 const catalog=document.getElementById("catalog");
 
 products.forEach(n=>{
-let price=(n*1.55).toFixed(2);
-let card=document.createElement("div");
-card.className="card";
-card.innerHTML=`<h3>${n.toLocaleString("ru-RU")} ⭐ Stars</h3>
-<p class="price">${price} ₽</p>
-<button>КУПИТЬ</button>`;
-card.querySelector("button").onclick=()card.querySelector("button").addEventListener("click", function() {
-  selected = n;
+  const price=(n*1.55).toFixed(2);
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`
+    <h3>${n.toLocaleString("ru-RU")} ⭐ Stars</h3>
+    <p class="price">${price} ₽</p>
+    <button type="button">КУПИТЬ</button>
+  `;
 
-  document.getElementById("chosen").textContent =
-    n + " Stars — " + price + " ₽";
-
-  document.getElementById("form").style.display = "block";
-
-  document.getElementById("form").scrollIntoView({
-    behavior: "smooth",
-    block: "center"
+  card.querySelector("button").addEventListener("click",()=>{
+    selected=n;
+    document.getElementById("chosen").textContent=n+" Stars — "+price+" ₽";
+    document.getElementById("form").style.display="block";
+    document.getElementById("result").textContent="";
+    document.getElementById("form").scrollIntoView({behavior:"smooth"});
   });
-});
-selected=n;
-document.getElementById("chosen").textContent=
-n+" Stars — "+price+" ₽";
-document.getElementById("form").style.display="block";
-document.getElementById("result").textContent="";
-};
-catalog.appendChild(card);
+
+  catalog.appendChild(card);
 });
 
 async function buy(){
-let username=document.getElementById("username").value.trim();
-let result=document.getElementById("result");
-if(!username){result.textContent="Введи Telegram Username";return;}
-if(!selected)return;
-result.textContent="Отправляем заказ...";
-try{
-let r=await fetch("/api/order",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-product:selected+" Telegram Stars",
-amount:selected,
-username:username,
-contact:username
-})
-});
-let data=await r.json();
-if(!r.ok)throw new Error(data.error);
-result.textContent="✅ Заказ отправлен!";
-}catch(e){result.textContent="❌ "+e.message;}
+  const username=document.getElementById("username").value.trim();
+  const result=document.getElementById("result");
+
+  if(!username){
+    result.textContent="Введи Telegram Username";
+    return;
+  }
+
+  if(!selected)return;
+
+  result.textContent="Отправляем заявку...";
+
+  try{
+    const r=await fetch("/api/order",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        product:selected+" Telegram Stars",
+        amount:selected,
+        username:username,
+        contact:username
+      })
+    });
+
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||"Ошибка сервера");
+    result.textContent="✅ Заявка отправлена!";
+  }catch(e){
+    result.textContent="❌ "+e.message;
+  }
 }
 </script>
 </body>
